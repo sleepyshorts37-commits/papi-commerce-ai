@@ -135,22 +135,24 @@ class AuditArchiveTests(unittest.TestCase):
     def test_restore_reports_incomplete_rollback_when_published_file_cannot_be_removed(self):
         self._create()
         restored_path = self.root / "rollback-unlink-failed.jsonl"
-        real_unlink = os.unlink
+        from papi_core import audit_archive
+
+        real_unlink_at = audit_archive._unlink_file_at
         rollback_unlink_attempted = False
 
-        def fail_target_unlink(name, *args, **kwargs):
+        def fail_target_unlink(directory_fd, name):
             nonlocal rollback_unlink_attempted
-            if kwargs.get("dir_fd") is not None and not str(name).endswith(".tmp"):
+            if name == restored_path.name:
                 rollback_unlink_attempted = True
                 raise OSError("simulated rollback unlink failure")
-            return real_unlink(name, *args, **kwargs)
+            return real_unlink_at(directory_fd, name)
 
         with (
             patch(
                 "papi_core.audit_archive._fsync_directory_fd",
                 side_effect=AuditArchiveError("simulated post-publication sync failure"),
             ),
-            patch("papi_core.audit_archive.os.unlink", side_effect=fail_target_unlink),
+            patch("papi_core.audit_archive._unlink_file_at", side_effect=fail_target_unlink),
         ):
             with self.assertRaisesRegex(AuditArchiveError, "rollback est incomplet"):
                 restore_verified_archive(self.archive, restored_path, self.client)
