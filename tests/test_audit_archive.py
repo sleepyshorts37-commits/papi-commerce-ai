@@ -119,17 +119,48 @@ class AuditArchiveTests(unittest.TestCase):
         sync_directory.assert_called_once()
         self.assertIsInstance(sync_directory.call_args.args[0], int)
 
-    def test_restore_fails_closed_when_pinned_parent_directory_sync_fails(self):
+    def test_restore_reports_incomplete_rollback_when_parent_sync_fails(self):
         self._create()
         restored_path = self.root / "not-durable.jsonl"
         with patch(
             "papi_core.audit_archive._fsync_directory_fd",
             side_effect=AuditArchiveError("directory fsync unavailable"),
         ):
-            with self.assertRaisesRegex(AuditArchiveError, "directory fsync unavailable"):
+            with self.assertRaisesRegex(AuditArchiveError, "rollback est incomplet"):
                 restore_verified_archive(self.archive, restored_path, self.client)
 
         self.assertFalse(restored_path.exists())
+        self.assertTrue(Path(f"{restored_path}.lock").exists())
+
+    def test_restore_reports_incomplete_rollback_when_published_file_cannot_be_removed(self):
+        self._create()
+        restored_path = self.root / "rollback-unlink-failed.jsonl"
+        from papi_core import audit_archive
+
+        real_unlink_at = audit_archive._unlink_file_at
+        rollback_unlink_attempted = False
+
+        def fail_target_unlink(directory_fd, name):
+            nonlocal rollback_unlink_attempted
+            if name == restored_path.name:
+                rollback_unlink_attempted = True
+                raise OSError("simulated rollback unlink failure")
+            return real_unlink_at(directory_fd, name)
+
+        with (
+            patch(
+                "papi_core.audit_archive._fsync_directory_fd",
+                side_effect=AuditArchiveError("simulated post-publication sync failure"),
+            ),
+            patch("papi_core.audit_archive._unlink_file_at", side_effect=fail_target_unlink),
+        ):
+            with self.assertRaisesRegex(AuditArchiveError, "rollback est incomplet"):
+                restore_verified_archive(self.archive, restored_path, self.client)
+
+        # The failed rollback is surfaced explicitly; the destination is left
+        # for manual inspection rather than being reported as safely removed.
+        self.assertTrue(rollback_unlink_attempted)
+        self.assertTrue(restored_path.exists())
         self.assertTrue(Path(f"{restored_path}.lock").exists())
 
     def test_restore_does_not_publish_a_partial_file_after_interrupted_write(self):

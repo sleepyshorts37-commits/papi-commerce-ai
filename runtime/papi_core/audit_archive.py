@@ -723,6 +723,11 @@ def create_verified_archive(
             pass
 
 
+def _unlink_file_at(directory_fd: int, name: str) -> None:
+    """Supprime une entrée relativement au répertoire déjà épinglé."""
+    os.unlink(name, dir_fd=directory_fd)
+
+
 def restore_verified_archive(
     archive_directory: str | Path,
     destination_journal: str | Path,
@@ -750,26 +755,34 @@ def restore_verified_archive(
         fcntl.flock(lock_fd, fcntl.LOCK_UN)
         os.close(lock_fd)
         lock_fd = None
-    except BaseException:
+    except BaseException as original_error:
+        rollback_errors: list[BaseException] = []
         if published:
             try:
-                os.unlink(destination.name, dir_fd=parent_fd)
-            except OSError:
+                _unlink_file_at(parent_fd, destination.name)
+            except FileNotFoundError:
                 pass
+            except (OSError, NotImplementedError) as exc:
+                rollback_errors.append(exc)
         if lock_fd is not None:
             try:
                 fcntl.flock(lock_fd, fcntl.LOCK_UN)
-            except OSError:
-                pass
+            except OSError as exc:
+                rollback_errors.append(exc)
             try:
                 os.close(lock_fd)
-            except OSError:
-                pass
-            lock_fd = None
+                lock_fd = None
+            except OSError as exc:
+                rollback_errors.append(exc)
         try:
             _fsync_directory_fd(parent_fd)
-        except AuditArchiveError:
-            pass
+        except AuditArchiveError as exc:
+            rollback_errors.append(exc)
+        if rollback_errors:
+            raise AuditArchiveError(
+                "La restauration a échoué et le rollback est incomplet; "
+                "inspecter la destination et le verrou avant toute reprise."
+            ) from original_error
         raise
     finally:
         if lock_fd is not None:
