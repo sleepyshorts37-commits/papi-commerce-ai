@@ -136,9 +136,12 @@ class AuditArchiveTests(unittest.TestCase):
         self._create()
         restored_path = self.root / "rollback-unlink-failed.jsonl"
         real_unlink = os.unlink
+        rollback_unlink_attempted = False
 
         def fail_target_unlink(name, *args, **kwargs):
-            if name == restored_path.name and kwargs.get("dir_fd") is not None:
+            nonlocal rollback_unlink_attempted
+            if kwargs.get("dir_fd") is not None and not str(name).endswith(".tmp"):
+                rollback_unlink_attempted = True
                 raise OSError("simulated rollback unlink failure")
             return real_unlink(name, *args, **kwargs)
 
@@ -154,6 +157,7 @@ class AuditArchiveTests(unittest.TestCase):
 
         # The failed rollback is surfaced explicitly; the destination is left
         # for manual inspection rather than being reported as safely removed.
+        self.assertTrue(rollback_unlink_attempted)
         self.assertTrue(restored_path.exists())
         self.assertTrue(Path(f"{restored_path}.lock").exists())
 
