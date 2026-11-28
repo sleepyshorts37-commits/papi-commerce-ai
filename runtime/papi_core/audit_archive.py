@@ -723,6 +723,11 @@ def create_verified_archive(
             pass
 
 
+def _unlink_file_at(directory_fd: int, name: str) -> None:
+    """Supprime une entrée relativement au répertoire déjà épinglé."""
+    os.unlink(name, dir_fd=directory_fd)
+
+
 def restore_verified_archive(
     archive_directory: str | Path,
     destination_journal: str | Path,
@@ -754,7 +759,7 @@ def restore_verified_archive(
         rollback_errors: list[BaseException] = []
         if published:
             try:
-                os.unlink(destination.name, dir_fd=parent_fd)
+                _unlink_file_at(parent_fd, destination.name)
             except FileNotFoundError:
                 pass
             except (OSError, NotImplementedError) as exc:
