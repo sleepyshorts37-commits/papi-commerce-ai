@@ -163,6 +163,42 @@ class AuditArchiveTests(unittest.TestCase):
         self.assertTrue(restored_path.exists())
         self.assertTrue(Path(f"{restored_path}.lock").exists())
 
+    def test_restore_reports_orphaned_temporary_when_cleanup_unlink_fails(self):
+        self._create()
+        restored_path = self.root / "temporary-cleanup-failed.jsonl"
+        real_unlink = os.unlink
+        temporary_names = []
+
+        def fail_temporary_unlink(path, *args, **kwargs):
+            if (
+                kwargs.get("dir_fd") is not None
+                and isinstance(path, str)
+                and path.startswith(f".{restored_path.name}.")
+                and path.endswith(".tmp")
+            ):
+                temporary_names.append(path)
+                raise OSError("simulated temporary cleanup failure")
+            return real_unlink(path, *args, **kwargs)
+
+        with patch("papi_core.audit_archive.os.unlink", side_effect=fail_temporary_unlink):
+            with self.assertRaisesRegex(
+                AuditArchiveError, "temporaire n'a pas pu être supprimé"
+            ):
+                restore_verified_archive(self.archive, restored_path, self.client)
+
+        self.assertEqual(len(temporary_names), 1)
+        self.assertFalse(restored_path.exists())
+        self.assertTrue(Path(f"{restored_path}.lock").exists())
+        leftover = self.root / temporary_names[0]
+        self.assertTrue(leftover.is_file())
+        inspection = inspect_archive_recovery(restored_path, kind="restore-target")
+        self.assertEqual(inspection["status"], "temporary_candidates_review_required")
+        self.assertEqual(
+            [item["name"] for item in inspection["temporary_candidates"]],
+            temporary_names,
+        )
+        self.assertFalse(inspection["automatic_recovery"])
+
     def test_restore_does_not_publish_a_partial_file_after_interrupted_write(self):
         self._create()
         restored_path = self.root / "interrupted.jsonl"

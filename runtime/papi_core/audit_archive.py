@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 SUPPORTS_OPEN_DIR_FD = os.open in getattr(os, "supports_dir_fd", set())
+SUPPORTS_UNLINK_DIR_FD = os.unlink in getattr(os, "supports_dir_fd", set())
 
 from .anchor import AnchorClient, AnchorError, CHECKPOINT_ID_RE
 from .audit import AuditError, MAX_AUDIT_EVENTS, MAX_JOURNAL_BYTES, read_events
@@ -460,13 +461,13 @@ def _open_restore_lock_at(directory_fd: int, name: str) -> int:
 
 
 def _write_new_private_file_at(directory_fd: int, name: str, payload: bytes) -> None:
-    """Publie un fichier privé par lien matériel, entièrement relatif au parent épinglé."""
+    """Publie un fichier privé sans laisser silencieusement un temporaire résiduel."""
     nofollow = getattr(os, "O_NOFOLLOW", None)
     if (
         nofollow is None
         or not SUPPORTS_OPEN_DIR_FD
         or os.link not in os.supports_dir_fd
-        or os.unlink not in os.supports_dir_fd
+        or not SUPPORTS_UNLINK_DIR_FD
     ):
         raise AuditArchiveError(
             "La plateforme ne permet pas une publication relative au répertoire épinglé."
@@ -485,6 +486,8 @@ def _write_new_private_file_at(directory_fd: int, name: str, payload: bytes) -> 
             "Impossible de préparer un temporaire privé dans le répertoire de destination."
         ) from exc
     descriptor_open = True
+    published = False
+    primary_error: BaseException | None = None
     try:
         try:
             os.fchmod(descriptor, 0o600)
@@ -514,6 +517,7 @@ def _write_new_private_file_at(directory_fd: int, name: str, payload: bytes) -> 
                 "Écriture temporaire du journal restauré impossible."
             ) from exc
 
+        # Close before linking: a close failure must never leave a published target.
         descriptor_open = False
         try:
             os.close(descriptor)
@@ -530,26 +534,64 @@ def _write_new_private_file_at(directory_fd: int, name: str, payload: bytes) -> 
                 dst_dir_fd=directory_fd,
                 follow_symlinks=False,
             )
+            published = True
         except FileExistsError:
             raise
         except (OSError, NotImplementedError, TypeError) as exc:
             raise AuditArchiveError(
                 "Publication atomique relative au répertoire impossible."
             ) from exc
+    except BaseException as exc:
+        primary_error = exc
+        raise
     finally:
+        cleanup_errors: list[BaseException] = []
+        temporary_cleanup_failed = False
         if descriptor_open:
             try:
                 os.close(descriptor)
-            except OSError:
-                pass
+            except OSError as exc:
+                cleanup_errors.append(exc)
         try:
             os.unlink(temporary_name, dir_fd=directory_fd)
         except FileNotFoundError:
             pass
-        except OSError:
-            # Un temporaire résiduel reste visible pour une inspection manuelle.
-            pass
+        except OSError as exc:
+            temporary_cleanup_failed = True
+            cleanup_errors.append(exc)
+            if published:
+                # Do not report success with both a final file and an orphaned
+                # temporary. Roll back the just-created hard link first.
+                try:
+                    os.unlink(name, dir_fd=directory_fd)
+                    published = False
+                except FileNotFoundError:
+                    published = False
+                except OSError as rollback_exc:
+                    cleanup_errors.append(rollback_exc)
+                try:
+                    _fsync_directory_fd(directory_fd)
+                except AuditArchiveError as sync_exc:
+                    cleanup_errors.append(sync_exc)
 
+        if cleanup_errors:
+            if temporary_cleanup_failed and published:
+                message = (
+                    "Le temporaire résiduel et la destination publiée n'ont pas pu être "
+                    "nettoyés; inspecter les deux entrées avant toute reprise."
+                )
+            elif temporary_cleanup_failed:
+                message = (
+                    "Le temporaire n'a pas pu être supprimé; inspecter l'entrée résiduelle "
+                    "avant toute reprise. La destination finale n'a pas été laissée publiée."
+                )
+            else:
+                message = (
+                    "La fermeture du temporaire n'a pas pu être confirmée; inspecter le "
+                    "répertoire avant toute reprise."
+                )
+            cause = primary_error or cleanup_errors[0]
+            raise AuditArchiveError(message) from cause
 
 def _fsync_directory_fd(directory_fd: int) -> None:
     """Synchronise le répertoire déjà épinglé, sans résoudre à nouveau son chemin."""
