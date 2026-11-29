@@ -26,11 +26,14 @@ Ne jamais signaler une restauration réussie si le fichier temporaire privé cr�
 
 ## Validation
 
-- Un nouveau test de régression est ajouté.
+- Un nouveau test de régression est ajouté ; la suite complète a exécuté **265 tests, tous réussis** sur le SHA de code `05d0fb4c4632d0f737e1849a41ab7c02ca376ef9`.
+- [PAPI core tests — run #2891](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46242272086) : succès, 265 tests réussis, PostgreSQL 16 jetable (schéma, fixtures legacy, migration, concurrence `SKIP LOCKED` et rollback) réussi.
+- [PAPI registry validation — run #951](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46242272031) : succès.
+- [PAPI documentation checks — run #918](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46242272207) : succès.
+- `pip check` : succès ; deux audits `pip-audit` : aucune vulnérabilité connue détectée dans les graphes analysés.
+- Supabase Preview : ignorée, aucune preview associée.
 - Les tests locaux ne sont pas exécutés dans cette session.
-- Les résultats GitHub Actions du commit final doivent être vérifiés après création de la PR.
-- Aucun nombre de tests réussis n'est revendiqué avant la fin de la CI.
-- Première CI : 264 tests ont réussi et le nouveau test a échoué avant d'atteindre le scénario, car le mock de `os.unlink` modifiait aussi la détection dynamique de capacité `dir_fd`. La capacité est désormais capturée à l'import, comme celle de `os.open`; la CI doit être revérifiée sur la nouvelle tête.
+- Première CI sur le SHA `c64d74dc1d76007d87eda518552d1bc49af4a600` : 264 tests réussis, mais le nouveau test échouait avant le scénario car le mock de `os.unlink` modifiait la détection dynamique de capacité `dir_fd`. La capacité est désormais capturée à l'import, comme celle de `os.open`; le run #2891 confirme la correction.
 
 ## Limites
 
