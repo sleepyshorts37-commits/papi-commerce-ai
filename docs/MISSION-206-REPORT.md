@@ -4,12 +4,12 @@ Date : 2026-11-29
 
 ## État de départ vérifié
 
-- Dépôt : \`sleepyshorts37-commits/papi-commerce-ai\`.
-- Branche par défaut : \`main\`.
+- Dépôt : `sleepyshorts37-commits/papi-commerce-ai`.
+- Branche par défaut : `main`.
 - Mission 205 : PR #382, brouillon ouverte et non fusionnée.
-- Tête de Mission 205 : \`3b34772782a7e0cc8279d59c37dc602b74ed1256\`.
+- Tête de Mission 205 : `3b34772782a7e0cc8279d59c37dc602b74ed1256`.
 - Les trois workflows GitHub Actions de Mission 205 sont terminés avec succès : 264 tests Python, validation des registres et documentation.
-- Aucune modification de \`main\`, aucune fusion ni aucun déploiement.
+- Aucune modification de `main`, aucune fusion ni aucun déploiement.
 
 ## Objectif
 
@@ -17,7 +17,7 @@ Ne jamais signaler une restauration réussie si le fichier temporaire privé cr�
 
 ## Changements
 
-- \`_write_new_private_file_at\` collecte désormais les erreurs de fermeture et de nettoyage au lieu de les ignorer.
+- `_write_new_private_file_at` collecte désormais les erreurs de fermeture et de nettoyage au lieu de les ignorer.
 - Si le lien matériel final a été créé mais que la suppression du temporaire échoue, le helper tente de retirer le lien final via le même descripteur de répertoire.
 - Le parent est synchronisé après cette tentative de rollback.
 - Une erreur explicite est remontée si le temporaire reste présent, si le retrait du lien final échoue ou si la fermeture n'a pas pu être confirmée.
