@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 SUPPORTS_OPEN_DIR_FD = os.open in getattr(os, "supports_dir_fd", set())
+SUPPORTS_UNLINK_DIR_FD = os.unlink in getattr(os, "supports_dir_fd", set())
 
 from .anchor import AnchorClient, AnchorError, CHECKPOINT_ID_RE
 from .audit import AuditError, MAX_AUDIT_EVENTS, MAX_JOURNAL_BYTES, read_events
@@ -466,7 +467,7 @@ def _write_new_private_file_at(directory_fd: int, name: str, payload: bytes) -> 
         nofollow is None
         or not SUPPORTS_OPEN_DIR_FD
         or os.link not in os.supports_dir_fd
-        or os.unlink not in os.supports_dir_fd
+        or not SUPPORTS_UNLINK_DIR_FD
     ):
         raise AuditArchiveError(
             "La plateforme ne permet pas une publication relative au répertoire épinglé."
