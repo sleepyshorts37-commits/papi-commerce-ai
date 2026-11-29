@@ -30,6 +30,7 @@ Ne jamais signaler une restauration réussie si le fichier temporaire privé cr�
 - Les tests locaux ne sont pas exécutés dans cette session.
 - Les résultats GitHub Actions du commit final doivent être vérifiés après création de la PR.
 - Aucun nombre de tests réussis n'est revendiqué avant la fin de la CI.
+- Première CI : 264 tests ont réussi et le nouveau test a échoué avant d'atteindre le scénario, car le mock de `os.unlink` modifiait aussi la détection dynamique de capacité `dir_fd`. La capacité est désormais capturée à l'import, comme celle de `os.open`; la CI doit être revérifiée sur la nouvelle tête.
 
 ## Limites
 
