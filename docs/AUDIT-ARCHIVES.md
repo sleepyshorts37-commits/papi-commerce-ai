@@ -117,3 +117,15 @@ Le chemin parent est ouvert composant par composant avec des descripteurs relati
 L'inspection n'ouvre pas le contenu des temporaires. Elle ne les promeut, ne les renomme et ne les supprime jamais. Un temporaire n'est pas accompagné d'une preuve indépendante de son contenu attendu ; sa taille ou son nom ne suffisent donc pas à le restaurer. Préserver les éléments pour une revue humaine. Si l'archive source est intacte, restaurer vers un nouveau chemin absent avec restore_verified_archive, après vérification cryptographique par un AnchorClient autorisé.
 
 Le rapport **structurally_complete_unverified** reste volontairement distinct du résultat verify_archive : seule cette dernière fonction valide le manifeste, les octets du journal, la chaîne d'événements et le checkpoint.
+
+
+## Matrice d'injection de pannes locale
+
+La suite `tests/test_audit_archive.py` ajoute des scénarios déterministes qui distinguent les étapes de préparation, publication, vérification et rollback :
+
+- **Création interrompue pendant l'écriture** : une écriture partielle suivie d'une erreur ne publie pas de journal partiel et le temporaire est retiré lorsque le nettoyage fonctionne.
+- **Nettoyage temporaire impossible pendant la création** : la création échoue ; le répertoire incomplet et le temporaire restent disponibles pour inspection en lecture seule.
+- **Rollback de création incomplet** : si la suppression du journal déjà publié échoue après une erreur de publication du manifeste, l'opération remonte une erreur explicite et préserve le fichier résiduel pour inspection.
+- **Vérification post-publication impossible pendant la restauration** : la destination nouvellement publiée est retirée lorsque le rollback fonctionne ; le sidecar de verrouillage reste conservé.
+
+Ces scénarios vérifient le comportement du code face à des exceptions injectées. Ils ne simulent pas une coupure d'alimentation, un crash noyau, une panne matérielle, un contrôleur de stockage ou les garanties d'un système de fichiers distant. Un résidu conservé après un rollback incomplet doit être examiné manuellement ; l'inspecteur ne le promeut ni ne le supprime.

@@ -63,6 +63,7 @@
 - [x] Parcourir les chemins parents par descripteurs relatifs avec `O_NOFOLLOW` à chaque composant pour réduire les courses de remplacement d'ancêtres.
 - [x] Lire la source et créer/vérifier une archive via descripteurs épinglés, `dir_fd`, publication sans écrasement, synchronisation et rollback attachés au même répertoire.
 - [x] Une suppression de temporaire échouée après publication de restauration est signalée explicitement ; le lien final nouvellement créé est retiré lorsque possible et les temporaires résiduels restent inspectables sans récupération automatique.
+- [x] Ajouter des tests d'injection de pannes pour écriture partielle de création, temporaire orphelin, rollback de création incomplet et échec de validation après publication de restauration ; les résidus sont conservés pour inspection.
 - [ ] Valider les scénarios de crash/panne d'alimentation sur des systèmes de fichiers représentatifs avant toute affirmation de durabilité opérationnelle.
 
 ## Mise en service
