@@ -756,5 +756,135 @@ class AuditArchiveTests(unittest.TestCase):
         )
         self.assertTrue(alias.is_symlink())
 
+
+    def test_archive_creation_does_not_publish_partial_journal_after_interrupted_write(self):
+        real_write = os.write
+        calls = 0
+
+        def partial_then_fail(descriptor, payload):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                # The first write validates a private copy of the source journal.
+                return real_write(descriptor, payload)
+            if calls == 2:
+                return real_write(descriptor, payload[: max(1, len(payload) // 2)])
+            raise OSError("simulated interrupted archive write")
+
+        with patch("papi_core.audit_archive.os.write", side_effect=partial_then_fail):
+            with self.assertRaisesRegex(AuditArchiveError, "Écriture temporaire"):
+                self._create()
+
+        self.assertGreaterEqual(calls, 3)
+        self.assertFalse(self.archive.exists())
+        self.assertEqual(list(self.root.glob(f".{self.archive.name}.*.tmp")), [])
+
+    def test_archive_creation_inspection_reports_orphan_after_temporary_cleanup_failure(self):
+        real_unlink = os.unlink
+        temporary_names = []
+
+        def fail_archive_temporary_unlink(path, *args, **kwargs):
+            if (
+                kwargs.get("dir_fd") is not None
+                and isinstance(path, str)
+                and path.startswith(".journal.jsonl.")
+                and path.endswith(".tmp")
+            ):
+                temporary_names.append(path)
+                raise OSError("simulated archive temporary cleanup failure")
+            return real_unlink(path, *args, **kwargs)
+
+        with patch(
+            "papi_core.audit_archive.os.unlink",
+            side_effect=fail_archive_temporary_unlink,
+        ):
+            with self.assertRaisesRegex(AuditArchiveError, "rollback est incomplet"):
+                self._create()
+
+        self.assertEqual(len(temporary_names), 1)
+        self.assertTrue(self.archive.is_dir())
+        self.assertFalse((self.archive / "journal.jsonl").exists())
+        inspection = inspect_archive_recovery(self.archive, kind="archive-directory")
+        self.assertEqual(inspection["status"], "incomplete")
+        self.assertEqual(
+            [item["name"] for item in inspection["temporary_candidates"]],
+            temporary_names,
+        )
+        self.assertFalse(inspection["automatic_recovery"])
+        self.assertTrue((self.archive / temporary_names[0]).is_file())
+
+    def test_archive_creation_preserves_evidence_when_rollback_unlink_fails(self):
+        from papi_core import audit_archive
+
+        real_write_at = audit_archive._write_new_private_file_at
+        real_unlink = os.unlink
+
+        def fail_manifest_write(directory_fd, name, payload):
+            if name == "manifest.json":
+                raise AuditArchiveError("simulated manifest publication failure")
+            return real_write_at(directory_fd, name, payload)
+
+        def fail_journal_rollback(path, *args, **kwargs):
+            if path == "journal.jsonl" and kwargs.get("dir_fd") is not None:
+                raise OSError("simulated archive rollback unlink failure")
+            return real_unlink(path, *args, **kwargs)
+
+        with (
+            patch(
+                "papi_core.audit_archive._write_new_private_file_at",
+                side_effect=fail_manifest_write,
+            ),
+            patch(
+                "papi_core.audit_archive.os.unlink",
+                side_effect=fail_journal_rollback,
+            ),
+        ):
+            with self.assertRaisesRegex(AuditArchiveError, "rollback est incomplet"):
+                self._create()
+
+        self.assertTrue(self.archive.is_dir())
+        self.assertTrue((self.archive / "journal.jsonl").is_file())
+        inspection = inspect_archive_recovery(self.archive, kind="archive-directory")
+        self.assertEqual(inspection["status"], "incomplete")
+        self.assertEqual(
+            {entry["name"] for entry in inspection["entries"]},
+            {"journal.jsonl"},
+        )
+        self.assertFalse(inspection["automatic_recovery"])
+
+    def test_restore_rolls_back_when_post_publication_journal_validation_fails(self):
+        from papi_core import audit_archive
+
+        self._create()
+        restored_path = self.root / "post-publication-invalid.jsonl"
+        real_verify = audit_archive._verify_journal_bytes
+        calls = 0
+
+        def fail_restored_validation(raw):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                # Archive verification succeeds before the destination is published.
+                return real_verify(raw)
+            raise AuditArchiveError("simulated restored journal validation failure")
+
+        with patch(
+            "papi_core.audit_archive._verify_journal_bytes",
+            side_effect=fail_restored_validation,
+        ):
+            with self.assertRaisesRegex(
+                AuditArchiveError, "restored journal validation failure"
+            ):
+                restore_verified_archive(self.archive, restored_path, self.client)
+
+        self.assertEqual(calls, 2)
+        self.assertFalse(restored_path.exists())
+        self.assertTrue(Path(f"{restored_path}.lock").is_file())
+        inspection = inspect_archive_recovery(restored_path, kind="restore-target")
+        self.assertEqual(inspection["target_state"], "absent")
+        self.assertEqual(inspection["temporary_candidates"], [])
+        self.assertFalse(inspection["automatic_recovery"])
+
+
 if __name__ == "__main__":
     unittest.main()
