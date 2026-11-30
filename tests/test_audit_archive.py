@@ -818,14 +818,21 @@ class AuditArchiveTests(unittest.TestCase):
 
         real_write_at = audit_archive._write_new_private_file_at
         real_unlink = os.unlink
+        rollback_directory_fd = None
 
         def fail_manifest_write(directory_fd, name, payload):
+            nonlocal rollback_directory_fd
             if name == "manifest.json":
                 raise AuditArchiveError("simulated manifest publication failure")
+            rollback_directory_fd = directory_fd
             return real_write_at(directory_fd, name, payload)
 
         def fail_journal_rollback(path, *args, **kwargs):
-            if path == "journal.jsonl" and kwargs.get("dir_fd") is not None:
+            if (
+                path == "journal.jsonl"
+                and rollback_directory_fd is not None
+                and kwargs.get("dir_fd") == rollback_directory_fd
+            ):
                 raise OSError("simulated archive rollback unlink failure")
             return real_unlink(path, *args, **kwargs)
 
