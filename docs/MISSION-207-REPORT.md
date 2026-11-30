@@ -22,8 +22,13 @@ Aucun code runtime n'a été modifié dans cette mission.
 ## Validation
 
 - Tests locaux : non exécutés dans cette session.
-- GitHub Actions : en attente de validation sur le commit final de la PR.
-- Le nombre de tests réussis ne sera annoncé qu'après lecture du résultat CI.
+- Tête finale validée : `dae14f326fe8b5e00fd35a992cf8c151acacc7df`.
+- [PAPI core tests — run #2894](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46392892920) : succès, **269 tests réussis, 0 échec**.
+- [PAPI registry validation — run #954](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46392892937) : succès.
+- [PAPI documentation checks — run #921](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46392892891) : succès.
+- Le workflow core confirme aussi le schéma PostgreSQL 16 jetable, les fixtures de compatibilité, la migration, la concurrence `SKIP LOCKED` et le rollback.
+- `pip check` : succès ; deux audits `pip-audit` : aucune vulnérabilité connue détectée dans les graphes analysés.
+- Première tentative core — run #2893 — échouée sur le nouveau test de rollback : le mock de suppression interceptait aussi le nettoyage d'un `TemporaryDirectory` de validation. Le test a été corrigé pour ne cibler que le descripteur du répertoire d'archive épinglé ; le run #2894 final est vert.
 - Les tests utilisent le système de fichiers local et un adaptateur mémoire d'ancrage.
 
 ## Limites
