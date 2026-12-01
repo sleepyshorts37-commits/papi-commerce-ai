@@ -109,6 +109,31 @@ class SalesTests(unittest.TestCase):
         self.assertTrue(any("expected_days_to_revenue" in error for error in errors))
         self.assertTrue(any("external_action doit être booléen" in error for error in errors))
 
+    def test_non_finite_numbers_are_rejected_in_numeric_fields(self):
+        numeric_fields = {
+            "opportunities": ("estimated_value_xof", "estimated_cost_xof", "confidence_pct"),
+            "offers": ("price_xof", "direct_cost_xof"),
+            "pipeline": ("amount_xof", "probability_pct"),
+        }
+        for collection, fields in numeric_fields.items():
+            for field in fields:
+                for value in (float("nan"), float("inf"), float("-inf")):
+                    with self.subTest(collection=collection, field=field, value=value):
+                        data = valid_registry_with_all_collections()
+                        data[collection][0][field] = value
+                        errors = validate_sales(data)
+                        self.assertTrue(any(field in error for error in errors), errors)
+
+    def test_loader_rejects_nonstandard_json_numeric_constants(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as directory:
+                data = valid_registry_with_all_collections()
+                data["opportunities"][0]["estimated_value_xof"] = value
+                path = Path(directory) / "sales.json"
+                path.write_text(json.dumps(data, allow_nan=True), encoding="utf-8")
+                with self.assertRaises(SalesError):
+                    load_sales(path)
+
     def test_opt_out_must_be_respected(self):
         data = empty_registry()
         data["prospects"] = [{

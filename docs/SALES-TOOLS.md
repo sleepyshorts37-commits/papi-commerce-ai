@@ -13,6 +13,7 @@ Le registre local organise prospects, opportunités, offres, pipeline et interac
 ## Protection et gouvernance
 - Utiliser uniquement des informations professionnelles publiques et nécessaires. Le dépôt étant public, ne jamais inscrire de données clients, coordonnées privées, conversations ou secrets.
 - Le validateur applique une allowlist de champs distincte pour chaque collection et rejette les propriétés non déclarées.
+- Tous les champs numériques rejettent les booléens et les flottants non finis (`NaN`, `Infinity`, `-Infinity`), y compris lors d'un appel direct à `validate_sales` ; le chargement JSON refuse aussi ces constantes non conformes au standard.
 - Les noms de clés sensibles sont normalisés (casse et séparateurs ignorés) avant comparaison ; les alias courants de secrets, moyens de paiement, coordonnées et données d'identité sont refusés, y compris dans les objets imbriqués.
 - Ce contrôle est structurel : il ne détecte pas une donnée personnelle dissimulée dans une valeur de texte libre. Garder les champs `notes`, `terms`, `evidence` et autres valeurs textuelles minimaux, non sensibles et sans contenu client.
 - Un refus doit être enregistré avec `opt_out=true` et statut `opted_out`, puis respecté.
