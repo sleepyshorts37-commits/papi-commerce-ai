@@ -92,12 +92,22 @@ class SalesTests(unittest.TestCase):
 
     def test_sensitive_key_aliases_are_rejected_recursively(self):
         data = valid_registry_with_all_collections()
-        data["prospects"][0]["notes"] = {
+        data["prospects"][0]["unreviewed_metadata"] = {
             "contact": {"email_address": "placeholder@example.org"}
         }
-        data["offers"][0]["terms"] = {"api-key": "placeholder"}
+        data["offers"][0]["unreviewed_metadata"] = {"api-key": "placeholder"}
         errors = validate_sales(data)
         self.assertTrue(any("Champ sensible" in error for error in errors))
+
+    def test_optional_fields_follow_documented_types_and_lengths(self):
+        data = valid_registry_with_all_collections()
+        data["prospects"][0]["notes"] = {"not": "a string"}
+        data["opportunities"][0]["expected_days_to_revenue"] = True
+        data["interactions"][0]["external_action"] = "false"
+        errors = validate_sales(data)
+        self.assertTrue(any("notes doit être une chaîne" in error for error in errors))
+        self.assertTrue(any("expected_days_to_revenue" in error for error in errors))
+        self.assertTrue(any("external_action doit être booléen" in error for error in errors))
 
     def test_opt_out_must_be_respected(self):
         data = empty_registry()

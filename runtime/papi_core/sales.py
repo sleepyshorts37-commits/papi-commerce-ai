@@ -61,6 +61,22 @@ SENSITIVE_KEYS = {
 }
 
 
+STRING_FIELD_LIMITS = {
+    "prospects": {
+        "name": 200, "source": 2048, "segment": 120, "country": 100,
+        "priority": 32, "last_verified": 64, "notes": 1000,
+    },
+    "opportunities": {"problem": 1000, "risk": 500, "notes": 1000},
+    "offers": {
+        "name": 200, "availability": 200, "supplier_source": 2048, "terms": 2000,
+    },
+    "pipeline": {"next_action": 500},
+    "interactions": {
+        "approval_status": 40, "evidence": 2048, "notes": 1000, "created_at": 64,
+    },
+}
+
+
 class SalesError(ValueError):
     """Données commerciales invalides."""
 
@@ -114,6 +130,18 @@ def validate_sales(data: dict[str, Any]) -> list[str]:
 
             if set(item) - COLLECTION_FIELDS[name]:
                 errors.append(f"{label}: champ(s) non autorisé(s).")
+            for field, maximum in STRING_FIELD_LIMITS[name].items():
+                if field in item and (
+                    not isinstance(item[field], str) or len(item[field]) > maximum
+                ):
+                    errors.append(f"{label}: {field} doit être une chaîne de longueur valide.")
+            if name == "opportunities" and "expected_days_to_revenue" in item:
+                days = item["expected_days_to_revenue"]
+                if isinstance(days, bool) or not isinstance(days, int) or days < 0:
+                    errors.append(f"{label}: expected_days_to_revenue doit être un entier positif ou nul.")
+            if name == "interactions" and "external_action" in item:
+                if not isinstance(item["external_action"], bool):
+                    errors.append(f"{label}: external_action doit être booléen.")
 
             record_id = item.get("id")
             if not _valid_id(record_id):
