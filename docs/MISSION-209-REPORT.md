@@ -39,7 +39,8 @@ Le décodeur standard de Python accepte par défaut les constantes non conformes
 
 ## Validation et limites
 
-- SHA de code et de tests avant le commit documentaire final : `edabce3c133d8c371daaac284e76d6e955dc052c`.
+- Commit du correctif `runtime/papi_core/sales.py` : `f2bf52fa3db86f4bb34a6b55a06eee2d129a20f6` ; commit des tests `tests/test_sales.py` : `69c5726213025ca82a5ce1df5e641116fd144982`.
+- Première tête contenant code, tests et documents initiaux : `edabce3c133d8c371daaac284e76d6e955dc052c`.
 - Tests locaux : non exécutés. Une tentative de clone public a échoué faute de résolution DNS ; aucun résultat local n'est revendiqué.
 - Deux méthodes de test ont été ajoutées, avec 24 sous-cas au total (21 combinaisons champ/valeur et 3 constantes JSON). Ces tests restent à exécuter.
 - Aucun run GitHub Actions n'a été retourné pour le SHA `edabce3c133d8c371daaac284e76d6e955dc052c`. Les trois workflows du dépôt ciblent les PR vers `main`, les pushes sur `main` ou `workflow_dispatch`. La PR empilée a été brièvement retargetée vers `main` pour tenter de déclencher la CI ; aucun run n'est apparu. Sa base a ensuite été restaurée sur la tête de #385 afin de préserver la pile. La CI de cette mission n'est donc pas validée.
