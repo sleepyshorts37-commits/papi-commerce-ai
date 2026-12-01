@@ -39,7 +39,10 @@ Le décodeur standard de Python accepte par défaut les constantes non conformes
 
 ## Validation et limites
 
-- Tests locaux : non exécutés dans cette session ; la validation doit être confirmée par GitHub Actions sur la tête exacte de la PR.
+- SHA de code et de tests avant le commit documentaire final : `edabce3c133d8c371daaac284e76d6e955dc052c`.
+- Tests locaux : non exécutés. Une tentative de clone public a échoué faute de résolution DNS ; aucun résultat local n'est revendiqué.
+- Deux méthodes de test ont été ajoutées, avec 24 sous-cas au total (21 combinaisons champ/valeur et 3 constantes JSON). Ces tests restent à exécuter.
+- Aucun run GitHub Actions n'a été retourné pour le SHA `edabce3c133d8c371daaac284e76d6e955dc052c`. Les trois workflows du dépôt ciblent les PR vers `main`, les pushes sur `main` ou `workflow_dispatch`. La PR empilée a été brièvement retargetée vers `main` pour tenter de déclencher la CI ; aucun run n'est apparu. Sa base a ensuite été restaurée sur la tête de #385 afin de préserver la pile. La CI de cette mission n'est donc pas validée.
 - Les tests ajoutés couvrent les données en mémoire et les fichiers JSON locaux ; aucun système externe, base de production ou fournisseur n'est utilisé.
 - Les contrôles ne détectent toujours pas une donnée personnelle cachée dans une valeur de texte libre ; la limite sémantique documentée en Mission 208 demeure.
 - Aucun prospect réel, contact, message, achat, paiement, dépense, secret, agent ou worker n'est utilisé ou activé.
