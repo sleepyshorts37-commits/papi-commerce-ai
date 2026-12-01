@@ -6,10 +6,99 @@
   "required": ["project", "prospects", "opportunities", "offers", "pipeline", "interactions"],
   "properties": {
     "project": {"const": "PAPI COMMERCE AI"},
-    "prospects": {"type": "array", "items": {"type": "object"}},
-    "opportunities": {"type": "array", "items": {"type": "object"}},
-    "offers": {"type": "array", "items": {"type": "object"}},
-    "pipeline": {"type": "array", "items": {"type": "object"}},
-    "interactions": {"type": "array", "items": {"type": "object"}}
+    "prospects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "source", "status"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "name": {"type": "string", "minLength": 1, "maxLength": 200},
+          "source": {"type": "string", "minLength": 1, "maxLength": 2048},
+          "segment": {"type": "string", "maxLength": 120},
+          "country": {"type": "string", "maxLength": 100},
+          "status": {"enum": ["new", "qualified", "contact_prepared", "contacted", "replied", "customer", "lost", "opted_out"]},
+          "priority": {"type": "string", "maxLength": 32},
+          "last_verified": {"type": "string", "maxLength": 64},
+          "opt_out": {"type": "boolean"},
+          "notes": {"type": "string", "maxLength": 1000}
+        }
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "activity", "problem", "estimated_value_xof", "estimated_cost_xof", "confidence_pct", "status"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "activity": {"enum": ["PAPI MARKET", "PAPI DROPSHIPPING", "PAPI AFFILIATION", "PAPI FREELANCE", "PAPI SERVICES", "PAPI BUSINESS PARTNERS"]},
+          "problem": {"type": "string", "minLength": 1, "maxLength": 1000},
+          "estimated_value_xof": {"type": "number", "minimum": 0},
+          "estimated_cost_xof": {"type": "number", "minimum": 0},
+          "confidence_pct": {"type": "number", "minimum": 0, "maximum": 100},
+          "risk": {"type": "string", "maxLength": 500},
+          "expected_days_to_revenue": {"type": "integer", "minimum": 0},
+          "status": {"enum": ["identified", "assessing", "approved_for_pilot", "rejected", "won", "lost"]},
+          "notes": {"type": "string", "maxLength": 1000}
+        }
+      }
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "activity", "name", "price_xof", "direct_cost_xof", "status"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "activity": {"enum": ["PAPI MARKET", "PAPI DROPSHIPPING", "PAPI AFFILIATION", "PAPI FREELANCE", "PAPI SERVICES", "PAPI BUSINESS PARTNERS"]},
+          "name": {"type": "string", "minLength": 1, "maxLength": 200},
+          "price_xof": {"type": "number", "minimum": 0},
+          "direct_cost_xof": {"type": "number", "minimum": 0},
+          "availability": {"type": "string", "maxLength": 200},
+          "supplier_source": {"type": "string", "maxLength": 2048},
+          "terms": {"type": "string", "maxLength": 2000},
+          "status": {"enum": ["draft", "active", "paused", "retired"]}
+        }
+      }
+    },
+    "pipeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "prospect_id", "offer_id", "status", "amount_xof", "probability_pct"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "prospect_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "offer_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "status": {"enum": ["lead", "discovery", "proposal", "negotiation", "won", "lost"]},
+          "amount_xof": {"type": "number", "minimum": 0},
+          "probability_pct": {"type": "number", "minimum": 0, "maximum": 100},
+          "next_action": {"type": "string", "maxLength": 500}
+        }
+      }
+    },
+    "interactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "prospect_id", "type"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "prospect_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,79}$"},
+          "type": {"enum": ["note", "draft_prepared", "approval_requested", "approved", "sent_verified", "response_logged"]},
+          "external_action": {"type": "boolean"},
+          "approval_status": {"type": "string", "maxLength": 40},
+          "evidence": {"type": "string", "maxLength": 2048},
+          "notes": {"type": "string", "maxLength": 1000},
+          "created_at": {"type": "string", "maxLength": 64}
+        }
+      }
+    }
   }
 }
