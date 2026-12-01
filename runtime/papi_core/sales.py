@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -89,6 +90,15 @@ def _valid_id(value: Any) -> bool:
     return isinstance(value, str) and bool(ID_RE.fullmatch(value))
 
 
+def _is_finite_number(value: Any) -> bool:
+    """Accept JSON numeric values, but never booleans or non-finite floats."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and (not isinstance(value, float) or math.isfinite(value))
+    )
+
+
 def _normalized_key(value: Any) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value).casefold())
 
@@ -168,10 +178,10 @@ def validate_sales(data: dict[str, Any]) -> list[str]:
                     errors.append(f"{label}: statut opportunité invalide.")
                 for field in ("estimated_value_xof", "estimated_cost_xof", "confidence_pct"):
                     value = item.get(field)
-                    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                    if not _is_finite_number(value) or value < 0:
                         errors.append(f"{label}: {field} doit être positif ou nul.")
                 confidence = item.get("confidence_pct")
-                if isinstance(confidence, (int, float)) and confidence > 100:
+                if _is_finite_number(confidence) and confidence > 100:
                     errors.append(f"{label}: confidence_pct ne peut dépasser 100.")
 
             elif name == "offers":
@@ -181,7 +191,7 @@ def validate_sales(data: dict[str, Any]) -> list[str]:
                     errors.append(f"{label}: statut offre invalide.")
                 for field in ("price_xof", "direct_cost_xof"):
                     value = item.get(field)
-                    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                    if not _is_finite_number(value) or value < 0:
                         errors.append(f"{label}: {field} doit être positif ou nul.")
 
             elif name == "pipeline":
@@ -191,13 +201,9 @@ def validate_sales(data: dict[str, Any]) -> list[str]:
                     errors.append(f"{label}: étape de vente invalide.")
                 amount = item.get("amount_xof")
                 probability = item.get("probability_pct")
-                if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount < 0:
+                if not _is_finite_number(amount) or amount < 0:
                     errors.append(f"{label}: amount_xof invalide.")
-                if (
-                    isinstance(probability, bool)
-                    or not isinstance(probability, (int, float))
-                    or not 0 <= probability <= 100
-                ):
+                if not _is_finite_number(probability) or not 0 <= probability <= 100:
                     errors.append(f"{label}: probability_pct doit être entre 0 et 100.")
 
             elif name == "interactions":
@@ -222,10 +228,18 @@ def validate_sales(data: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _reject_nonstandard_json_constant(_: str) -> None:
+    """Reject JavaScript-style NaN/Infinity tokens accepted by Python's decoder."""
+    raise ValueError("Constante numérique JSON non standard.")
+
+
 def load_sales(path: Path = SALES_FILE) -> dict[str, Any]:
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = json.loads(
+            Path(path).read_text(encoding="utf-8"),
+            parse_constant=_reject_nonstandard_json_constant,
+        )
+    except (OSError, ValueError) as exc:
         raise SalesError("Impossible de lire le registre commercial.") from exc
     errors = validate_sales(data)
     if errors:
