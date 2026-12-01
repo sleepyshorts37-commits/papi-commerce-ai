@@ -5,7 +5,7 @@ Date : 2026-12-01
 ## État réel vérifié avant modification
 
 - Dépôt : `sleepyshorts37-commits/papi-commerce-ai`, public ; branche par défaut `main`.
-- Tête de `main) : `34959b32eb99366c83d3b6e750ffd993fe4c0602`.
+- Tête de `main` : `34959b32eb99366c83d3b6e750ffd993fe4c0602`.
 - PR #362 : ouverte, brouillon, non fusionnée, base `feat/durable-job-attempt-ids-2026-11-17`, tête `integration/attempt-audit-authz-2026-11-18` (`9719394b50fb9f3eca97019df3067ccb04f3699a`), mergeable selon les métadonnées GitHub.
 - PR #364 : ouverte, brouillon, non fusionnée, empilée sur #362, tête `reliability/worker-audit-identities-2026-11-19` (`66f6a00ed60a766130c2df74b1d94eceded1e9f3`).
 - PR #366 : ouverte, brouillon, non fusionnée, base `mission-188-agent-profile-permission-boundary`, tête `mission-189-commercial-opportunity-anchor-2026-11-20` (`f245372ea5cac41094f6a1549dacbf61195fef59`).
