@@ -40,11 +40,15 @@ Changements :
 - `docs/ROADMAP.md`
 - `docs/MISSION-208-REPORT.md`
 
-## Validation
+## Validation sur le commit final `87b3613749f809ee34c41c2ad81e99bc055ed060`
 
 - Tests locaux : non exécutés dans cette session.
-- Les workflows GitHub Actions de la nouvelle PR doivent confirmer les tests Python, la validation des registres et la documentation sur le commit final.
-- Aucun résultat CI de cette nouvelle branche n'est revendiqué dans ce rapport avant la fin des workflows.
+- [PAPI core tests — run #2897](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46607611303) : succès, **216 tests réussis, 0 échec**.
+- Le job core confirme également le schéma PostgreSQL 16 jetable et l'étape d'application du schéma : succès.
+- [PAPI registry validation — run #957](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46607611253) : succès.
+- [PAPI documentation checks — run #924](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46607611368) : succès.
+- Les nouveaux tests de champs documentés, champs inconnus, alias sensibles imbriqués et types incorrects sont tous réussis.
+- Les résultats ci-dessus concernent exactement le SHA final indiqué ; aucune validation locale n'est revendiquée.
 
 ## Limites et gouvernance
 

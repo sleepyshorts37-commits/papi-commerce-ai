@@ -13,7 +13,7 @@
 - [x] Mémoire partagée locale.
 - [x] Planificateur déterministe sans exécution autonome.
 - [x] Outils commerciaux locaux : prospects, opportunités, offres, pipeline et interactions.
-- [ ] Durcir le registre commercial avec des allowlists par collection et un contrôle normalisé des noms de champs sensibles (Mission 208 : CI à confirmer).
+- [x] Durcir le registre commercial avec des allowlists par collection, des contrôles de types/longueurs et un contrôle normalisé des noms de champs sensibles ; tests unitaires et CI réussis (Mission 208).
 - [x] Registre financier append-only : recettes vérifiées, dépenses approuvées/payées, remboursements et rapports XOF.
 - [x] Contrôle local de posture de sécurité et checklist de préparation au déploiement.
 - [ ] Configurer les secrets et permissions d'hébergement après choix explicite du propriétaire.
