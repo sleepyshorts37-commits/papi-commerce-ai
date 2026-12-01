@@ -14,6 +14,7 @@
 - [x] Planificateur déterministe sans exécution autonome.
 - [x] Outils commerciaux locaux : prospects, opportunités, offres, pipeline et interactions.
 - [x] Durcir le registre commercial avec des allowlists par collection, des contrôles de types/longueurs et un contrôle normalisé des noms de champs sensibles ; tests unitaires et CI réussis (Mission 208).
+- [x] Rejeter les valeurs numériques non finies dans le registre commercial et les constantes `NaN`/`Infinity` du JSON ; tests de régression (Mission 209).
 - [x] Registre financier append-only : recettes vérifiées, dépenses approuvées/payées, remboursements et rapports XOF.
 - [x] Contrôle local de posture de sécurité et checklist de préparation au déploiement.
 - [ ] Configurer les secrets et permissions d'hébergement après choix explicite du propriétaire.
