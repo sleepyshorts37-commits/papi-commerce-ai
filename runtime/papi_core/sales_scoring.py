@@ -14,14 +14,14 @@ WEIGHTS = {
     "time": Decimal("0.25"),
     "confidence": Decimal("0.25"),
 }
-HUMAN_CHECKS_REQUIRED = [
+HUMAN_CHECKS_REQUIRED = (
     "senegal_eligibility",
     "zero_upfront_cost",
     "payment_method_availability",
     "platform_terms_and_commission",
     "tax_and_contract_review",
     "risk_assessment",
-]
+)
 
 
 class SalesScoringError(ValueError):
