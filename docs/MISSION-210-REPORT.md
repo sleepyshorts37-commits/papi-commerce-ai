@@ -29,6 +29,5 @@ Aucun prospect n'est recherché ou contacté. Aucune candidature, publication, c
 ## Validation
 
 - Les tests locaux n'ont pas été exécutés dans cette session.
-- Sur la tête de code `b127a3d5de8406873c07c3c03d392efd95212057`, les trois workflows GitHub Actions ont réussi : core #2899 (**227 tests réussis** et schéma appliqué sur PostgreSQL 16 jetable), validation du registre #959 et documentation #926.
-- Les contrôles CI ont été observés terminés avec la conclusion `success`. Les tests ajoutés à cette PR sont validés par la CI sur cette tête ; ils n'ont pas été exécutés localement.
-- Après la mise à jour de ce rapport et de la roadmap, la tête PR changera et les workflows devront être revérifiés sur ce nouveau commit.
+- Sur la tête `f0c0638191530288186ecfb00637de9a8674d0d0`, les trois workflows GitHub Actions ont réussi : [core #2900](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847201632) (**227 tests réussis** et schéma appliqué sur PostgreSQL 16 jetable), [validation du registre #960](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847201671) et [documentation #927](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847201517).
+- Les trois workflows ont été observés terminés avec la conclusion `success`. Les 15 méthodes de tests de classement sont incluses dans les 227 tests réussis. Les tests locaux n'ont pas été exécutés.
