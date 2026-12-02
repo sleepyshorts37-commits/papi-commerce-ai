@@ -113,7 +113,9 @@ class SalesScoringTests(unittest.TestCase):
         self.assertFalse(result["risk_note_present"])
         self.assertTrue(result["risk_review_required"])
         self.assertTrue(result["human_review_required"])
-        self.assertEqual(result["human_checks_required"], HUMAN_CHECKS_REQUIRED)
+        self.assertEqual(result["human_checks_required"], list(HUMAN_CHECKS_REQUIRED))
+        with self.assertRaises(TypeError):
+            HUMAN_CHECKS_REQUIRED[0] = "bypass"
 
     def test_result_never_authorizes_actions_or_changes_input(self):
         source = opportunity()
