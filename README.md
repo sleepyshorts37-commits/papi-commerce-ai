@@ -55,6 +55,7 @@ Le worker reste désactivé par défaut. Le planificateur ne démarre aucun proc
 - [Worker contrôlé](docs/WORKER.md)
 - [Planificateur](docs/SCHEDULER.md)
 - [Outils commerciaux](docs/SALES-TOOLS.md)
+- [Classement consultatif des opportunités](docs/SALES-OPPORTUNITY-SCORING.md)
 - [Finances et comptabilité](docs/FINANCE-LEDGER.md)
 - [Sécurité et préparation au déploiement](docs/SECURITY-RELEASE.md)
 - [Préparation de l'environnement Supabase](docs/ENVIRONMENT-SETUP.md)

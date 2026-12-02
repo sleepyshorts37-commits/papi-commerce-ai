@@ -13,6 +13,7 @@
 - [x] Mémoire partagée locale.
 - [x] Planificateur déterministe sans exécution autonome.
 - [x] Outils commerciaux locaux : prospects, opportunités, offres, pipeline et interactions.
+- [x] Valider en CI le moteur consultatif de classement des opportunités (Mission 210 : 227 tests core réussis ; registres et documentation validés).
 - [x] Registre financier append-only : recettes vérifiées, dépenses approuvées/payées, remboursements et rapports XOF.
 - [x] Contrôle local de posture de sécurité et checklist de préparation au déploiement.
 - [ ] Configurer les secrets et permissions d'hébergement après choix explicite du propriétaire.
@@ -34,6 +35,7 @@
 
 ## Phase 3 — Première activité commerciale
 - [ ] Comparer les opportunités sans frais initiaux.
+- [ ] Renseigner des opportunités documentées et les classer localement ; vérifier manuellement l'éligibilité au Sénégal, les coûts initiaux, les moyens de paiement et les conditions.
 - [ ] Vérifier éligibilité au Sénégal et moyens de paiement.
 - [ ] Choisir une offre et un segment client.
 - [ ] Préparer messages, livrables et suivi.
