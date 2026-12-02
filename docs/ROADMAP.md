@@ -13,7 +13,7 @@
 - [x] Mémoire partagée locale.
 - [x] Planificateur déterministe sans exécution autonome.
 - [x] Outils commerciaux locaux : prospects, opportunités, offres, pipeline et interactions.
-- [ ] Valider en CI le moteur consultatif de classement des opportunités (Mission 210 : code et tests ajoutés ; validation CI en attente).
+- [x] Valider en CI le moteur consultatif de classement des opportunités (Mission 210 : 227 tests core réussis ; registres et documentation validés).
 - [x] Registre financier append-only : recettes vérifiées, dépenses approuvées/payées, remboursements et rapports XOF.
 - [x] Contrôle local de posture de sécurité et checklist de préparation au déploiement.
 - [ ] Configurer les secrets et permissions d'hébergement après choix explicite du propriétaire.
