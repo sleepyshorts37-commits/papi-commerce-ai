@@ -88,11 +88,14 @@ def _validate_opportunity(item: Any) -> dict[str, Any]:
     }
 
 
+def _rounded_score(number: Decimal) -> float:
+    return float(number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
 def score_opportunity(item: Any) -> dict[str, Any]:
     """Score une opportunité validée sans la modifier ni l'approuver."""
     opportunity = _validate_opportunity(item)
     value = Decimal(opportunity["estimated_value_xof"])
-    cost = Decimal(opportunity["estimated_cost_xof"])
     confidence = opportunity["confidence_pct"]
     days = Decimal(opportunity["expected_days_to_revenue"])
     margin_xof = opportunity["estimated_value_xof"] - opportunity["estimated_cost_xof"]
@@ -110,7 +113,6 @@ def score_opportunity(item: Any) -> dict[str, Any]:
             + time_score * WEIGHTS["time"]
             + confidence * WEIGHTS["confidence"]
         )
-        rounded = lambda number: float(number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     terminal = opportunity["status"] in TERMINAL_STATUSES
     rankable = not terminal and margin_xof > 0
@@ -135,14 +137,14 @@ def score_opportunity(item: Any) -> dict[str, Any]:
         "activity": opportunity["activity"],
         "status": opportunity["status"],
         "rank": None,
-        "score": rounded(total),
+        "score": _rounded_score(total),
         "priority": priority,
         "recommendation": recommendation,
         "estimated_margin_xof": margin_xof,
         "components": {
-            "margin_pct": rounded(margin_score),
-            "time_pct": rounded(time_score),
-            "confidence_pct": rounded(confidence),
+            "margin_pct": _rounded_score(margin_score),
+            "time_pct": _rounded_score(time_score),
+            "confidence_pct": _rounded_score(confidence),
         },
         "risk_note_present": opportunity["risk_note_present"],
         "risk_review_required": True,
