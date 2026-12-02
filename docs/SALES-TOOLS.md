@@ -22,3 +22,19 @@ PYTHONPATH=runtime python -m papi_core sales-validate
 PYTHONPATH=runtime python -m papi_core sales-report
 
 Le rapport est local et en lecture seule. Le registre initial est vide. Les exemples éventuels doivent être fictifs.
+
+
+## Classement consultatif des opportunités
+
+Le module `runtime/papi_core/sales_scoring.py` classe localement les opportunités déjà enregistrées, sans recherche, écriture, prospection ni action externe. La formule heuristique v1 pondère la marge estimée à 50 %, le délai à 25 % (référence de 30 jours) et la confiance déclarée à 25 %. Les scores et seuils sont des repères de tri non validés comme prévisions de revenu.
+
+Les montants XOF sont exigés en entiers non négatifs ; la confiance doit être finie et comprise entre 0 et 100 ; le délai doit être un entier non négatif. Les statuts terminaux et les marges nulles ou négatives ne sont pas classés comme opportunités actives. Le risque n'est pas quantifié et doit toujours être revu humainement.
+
+Avant toute décision, l'éligibilité au Sénégal, l'absence de frais initiaux, les moyens de paiement, les commissions, les conditions de plateforme et les obligations contractuelles/fiscales doivent être vérifiés séparément. Le résultat conserve human_review_required=true, decision_authority=false et external_actions_enabled=false.
+
+Utilisation Python :
+
+    from papi_core.sales import load_sales
+    from papi_core.sales_scoring import rank_opportunities
+
+    report = rank_opportunities(load_sales()["opportunities"])
