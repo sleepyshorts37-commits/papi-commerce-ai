@@ -53,12 +53,13 @@ def _validate_opportunity(item: Any) -> dict[str, Any]:
     opportunity_id = item.get("id")
     if not isinstance(opportunity_id, str) or not ID_RE.fullmatch(opportunity_id):
         raise SalesScoringError("Identifiant d'opportunité invalide.")
-    if item.get("activity") not in ACTIVITIES:
+    activity = item.get("activity")
+    if not isinstance(activity, str) or activity not in ACTIVITIES:
         raise SalesScoringError("Activité commerciale inconnue.")
     if not isinstance(item.get("problem"), str) or not item["problem"].strip():
         raise SalesScoringError("Le besoin observé est obligatoire.")
     status = item.get("status")
-    if status not in STATUSES["opportunity"]:
+    if not isinstance(status, str) or status not in STATUSES["opportunity"]:
         raise SalesScoringError("Statut d'opportunité invalide.")
 
     value_xof = _xof_amount(item.get("estimated_value_xof"), "estimated_value_xof")
@@ -77,7 +78,7 @@ def _validate_opportunity(item: Any) -> dict[str, Any]:
 
     return {
         "id": opportunity_id,
-        "activity": item["activity"],
+        "activity": activity,
         "status": status,
         "estimated_value_xof": value_xof,
         "estimated_cost_xof": cost_xof,
@@ -94,11 +95,12 @@ def score_opportunity(item: Any) -> dict[str, Any]:
     cost = Decimal(opportunity["estimated_cost_xof"])
     confidence = opportunity["confidence_pct"]
     days = Decimal(opportunity["expected_days_to_revenue"])
-    margin = value - cost
+    margin_xof = opportunity["estimated_value_xof"] - opportunity["estimated_cost_xof"]
+    margin = Decimal(margin_xof)
 
     with localcontext() as context:
         context.prec = 28
-        if value <= 0 or margin <= 0:
+        if value <= 0 or margin_xof <= 0:
             margin_score = Decimal(0)
         else:
             margin_score = min(Decimal(100), (margin / value) * Decimal(100))
@@ -111,11 +113,11 @@ def score_opportunity(item: Any) -> dict[str, Any]:
         rounded = lambda number: float(number.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     terminal = opportunity["status"] in TERMINAL_STATUSES
-    rankable = not terminal and margin > 0
+    rankable = not terminal and margin_xof > 0
     if terminal:
         recommendation = "closed_or_rejected"
         priority = "not_ranked"
-    elif margin <= 0:
+    elif margin_xof <= 0:
         recommendation = "blocked_non_positive_margin"
         priority = "not_ranked"
     elif total >= 70:
@@ -136,7 +138,7 @@ def score_opportunity(item: Any) -> dict[str, Any]:
         "score": rounded(total),
         "priority": priority,
         "recommendation": recommendation,
-        "estimated_margin_xof": int(margin),
+        "estimated_margin_xof": margin_xof,
         "components": {
             "margin_pct": rounded(margin_score),
             "time_pct": rounded(time_score),
