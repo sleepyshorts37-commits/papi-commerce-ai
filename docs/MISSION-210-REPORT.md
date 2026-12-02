@@ -31,3 +31,15 @@ Aucun prospect n'est recherché ou contacté. Aucune candidature, publication, c
 - Les tests locaux n'ont pas été exécutés dans cette session.
 - Sur la tête `f0c0638191530288186ecfb00637de9a8674d0d0`, les trois workflows GitHub Actions ont réussi : [core #2900](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847201632) (**227 tests réussis** et schéma appliqué sur PostgreSQL 16 jetable), [validation du registre #960](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847201671) et [documentation #927](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847201517).
 - Les trois workflows ont été observés terminés avec la conclusion `success`. Les 15 méthodes de tests de classement sont incluses dans les 227 tests réussis. Les tests locaux n'ont pas été exécutés.
+
+
+## Vérification finale sur la tête courante
+
+- Tête vérifiée avant cette mise à jour documentaire : `787ee57c0100a45b7cd5faac40a7b37f49628a59` (commit du 2 décembre 2026 à 09:06:49 UTC).
+- Sur ce SHA exact, les trois workflows GitHub Actions sont terminés avec `success` :
+  - Core : run [#2902](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847733546), **227 tests réussis** ; les 15 méthodes de `test_sales_scoring.py` apparaissent dans les logs ; l'application du schéma sur PostgreSQL 16 jetable a réussi.
+  - Validation des registres : run [#962](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847732952), succès.
+  - Documentation : run [#929](https://github.com/sleepyshorts37-commits/papi-commerce-ai/actions/runs/46847733526), succès.
+- Les journaux de jobs confirment les trois conclusions `success`; le log core contient `Ran 227 tests` puis `OK`.
+- Les tests locaux n'ont pas été exécutés. La validation attestée ici est celle de GitHub Actions sur le SHA indiqué, pas une exécution locale.
+- Aucun changement de `main`, aucune fusion, aucun déploiement ni aucune action commerciale externe.
