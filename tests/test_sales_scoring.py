@@ -73,6 +73,21 @@ class SalesScoringTests(unittest.TestCase):
                     with self.assertRaises(SalesScoringError):
                         score_opportunity(opportunity(**{field: value}))
 
+    def test_unhashable_activity_and_status_values_are_rejected(self):
+        for field in ("activity", "status"):
+            for value in ([], {}):
+                with self.subTest(field=field, value=value):
+                    with self.assertRaises(SalesScoringError):
+                        score_opportunity(opportunity(**{field: value}))
+
+    def test_large_integer_margin_is_preserved_exactly(self):
+        value = 10 ** 40 + 100
+        result = score_opportunity(opportunity(
+            estimated_value_xof=value,
+            estimated_cost_xof=10 ** 40,
+        ))
+        self.assertEqual(result["estimated_margin_xof"], 100)
+
     def test_confidence_must_be_between_zero_and_one_hundred(self):
         for value in (-0.1, 100.1):
             with self.subTest(value=value):
