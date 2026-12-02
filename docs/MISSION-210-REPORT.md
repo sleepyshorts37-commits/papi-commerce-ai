@@ -29,5 +29,6 @@ Aucun prospect n'est recherché ou contacté. Aucune candidature, publication, c
 ## Validation
 
 - Les tests locaux n'ont pas été exécutés dans cette session.
-- Les tests CI doivent être vérifiés sur la tête finale de la PR après son ouverture.
-- Aucun résultat CI n'est revendiqué à ce stade.
+- Sur la tête de code `b127a3d5de8406873c07c3c03d392efd95212057`, les trois workflows GitHub Actions ont réussi : core #2899 (**227 tests réussis** et schéma appliqué sur PostgreSQL 16 jetable), validation du registre #959 et documentation #926.
+- Les contrôles CI ont été observés terminés avec la conclusion `success`. Les tests ajoutés à cette PR sont validés par la CI sur cette tête ; ils n'ont pas été exécutés localement.
+- Après la mise à jour de ce rapport et de la roadmap, la tête PR changera et les workflows devront être revérifiés sur ce nouveau commit.
