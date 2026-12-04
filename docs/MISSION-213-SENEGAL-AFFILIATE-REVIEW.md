@@ -74,6 +74,6 @@ No opportunity is marked operational. No revenue or first-payment date is foreca
 
 - Official public pages and terms reviewed on 2026-12-04.
 - Documentation-only change; no runtime code changed and no Python tests were applicable.
-- CI status must be checked on the final commit after the PR is opened.
+- CI verified on final commit `91c5261313e070984bd613b9b87b4d28481933a6`: core tests run `47300608084`, registry validation run `47300608095`, and documentation checks run `47300608094`; all three completed successfully. This validates the configured workflows only, not external eligibility or commercial operation.
 - No account creation, application, outreach, publication, purchase, payment, secret handling, deployment, agent activation, or production worker/scheduler activity.
 - This PR is independent and based on `main`; it does not merge or retarget any earlier PR.
