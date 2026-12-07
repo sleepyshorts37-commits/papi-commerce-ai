@@ -42,6 +42,12 @@ def calculate_opportunity_economics(data: dict[str, Any]) -> dict[str, Any]:
     """Calcule une contribution nette estimée et un taux horaire, sans notation."""
     if not isinstance(data, dict):
         raise OpportunityEconomicsError("L'opportunité doit être un objet.")
+    allowed_fields = set(MONEY_FIELDS) | {"hours"}
+    if any(not isinstance(field, str) for field in data):
+        raise OpportunityEconomicsError("Les noms de champs doivent être des chaînes documentées.")
+    unknown = set(data) - allowed_fields
+    if unknown:
+        raise OpportunityEconomicsError("Champs non documentés : " + ", ".join(sorted(unknown)))
     missing = [field for field in (*MONEY_FIELDS, "hours") if field not in data]
     if missing:
         raise OpportunityEconomicsError("Champs requis manquants : " + ", ".join(missing))
