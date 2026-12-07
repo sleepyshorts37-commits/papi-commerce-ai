@@ -64,3 +64,8 @@ Un composant est opérationnel uniquement si code/configuration, accès autoris�
 
 ## Statut
 Fondations de code et documentation présentes. Le worker vérifie les identités Ed25519 en mode local par défaut, ou via un adaptateur Supabase explicitement injecté. Le schéma et l'adaptateur partagés sont codés et testés par simulation, mais aucun projet distant n'est configuré et aucune migration n'est exécutée. Aucun agent autonome, worker permanent, scheduler déployé, boutique, prospection externe ou paiement automatisé n'est actif. Aucun modèle IA n'est connecté à ce stade.
+
+
+### Mission 216 — calculateur économique local
+- [x] Ajouter un calculateur déterministe de contribution nette estimée et de taux horaire en XOF, sans réseau ni action externe (validation CI à confirmer).
+- [ ] Ajouter la qualification des preuves par champ et la validation des conditions d'éligibilité ; le calcul seul ne rend pas une opportunité admissible.
