@@ -53,6 +53,16 @@ class OpportunityEconomicsTests(unittest.TestCase):
         with self.assertRaises(OpportunityEconomicsError):
             calculate_opportunity_economics(sample(direct_cost_xof=1.5))
 
+    def test_rejects_undocumented_cost_fields_instead_of_ignoring_them(self):
+        with self.assertRaises(OpportunityEconomicsError):
+            calculate_opportunity_economics(sample(insurance_cost_xof=2500))
+
+    def test_rejects_non_string_field_names(self):
+        data = sample()
+        data[1] = "unexpected"
+        with self.assertRaises(OpportunityEconomicsError):
+            calculate_opportunity_economics(data)
+
     def test_rejects_negative_cost(self):
         with self.assertRaises(OpportunityEconomicsError):
             calculate_opportunity_economics(sample(fx_fee_xof=-1))
