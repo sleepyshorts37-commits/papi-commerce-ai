@@ -53,9 +53,11 @@ class OpportunityEconomicsTests(unittest.TestCase):
         with self.assertRaises(OpportunityEconomicsError):
             calculate_opportunity_economics(sample(direct_cost_xof=1.5))
 
-    def test_rejects_undocumented_cost_fields_instead_of_ignoring_them(self):
-        with self.assertRaises(OpportunityEconomicsError):
-            calculate_opportunity_economics(sample(insurance_cost_xof=2500))
+    def test_rejects_undocumented_cost_fields_without_echoing_key(self):
+        sensitive_key = "private_contact_+221770000000"
+        with self.assertRaises(OpportunityEconomicsError) as caught:
+            calculate_opportunity_economics(sample(**{sensitive_key: 2500}))
+        self.assertNotIn(sensitive_key, str(caught.exception))
 
     def test_rejects_non_string_field_names(self):
         data = sample()
