@@ -47,7 +47,8 @@ def calculate_opportunity_economics(data: dict[str, Any]) -> dict[str, Any]:
         raise OpportunityEconomicsError("Les noms de champs doivent être des chaînes documentées.")
     unknown = set(data) - allowed_fields
     if unknown:
-        raise OpportunityEconomicsError("Champs non documentés : " + ", ".join(sorted(unknown)))
+        # Do not echo untrusted keys: they may contain personal or secret material.
+        raise OpportunityEconomicsError("Champs économiques non documentés.")
     missing = [field for field in (*MONEY_FIELDS, "hours") if field not in data]
     if missing:
         raise OpportunityEconomicsError("Champs requis manquants : " + ", ".join(missing))
