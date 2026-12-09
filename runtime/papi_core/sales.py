@@ -32,12 +32,11 @@ def _valid_xof(value: Any) -> bool:
 
 def _valid_percentage(value: Any) -> bool:
     """Pourcentage fini dans [0, 100] ; bool et NaN/Infinity exclus."""
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-        and 0 <= value <= 100
-    )
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return 0 <= value <= 100
+    return isinstance(value, float) and math.isfinite(value) and 0 <= value <= 100
 
 def _contains_sensitive_key(value: Any) -> bool:
     if isinstance(value,dict):
