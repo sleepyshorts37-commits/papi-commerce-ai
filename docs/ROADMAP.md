@@ -1,5 +1,13 @@
 # Plan de réalisation
 
+## Mise à jour — Mission 219 (9 décembre 2026)
+- [x] Renforcer la validation du registre commercial : montants XOF entiers et finis, pourcentages finis dans [0, 100].
+- [x] Ajouter des tests de régression pour montants fractionnaires/booléens et valeurs NaN/Infinity.
+- [ ] Confirmer les tests et contrôles CI sur le SHA final de la PR #396.
+- [ ] Revue humaine des PR commerciales empilées avant toute intégration à main.
+
+# Plan de réalisation
+
 ## Phase 0 — Fondations documentaires
 - [x] Vision et activités définies.
 - [x] Gouvernance et limites de sécurité documentées.
