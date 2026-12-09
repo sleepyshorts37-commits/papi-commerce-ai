@@ -40,6 +40,24 @@ class SalesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/"sales.json"; path.write_text("{broken",encoding="utf-8")
             with self.assertRaises(SalesError): load_sales(path)
+    def test_fractional_xof_is_rejected(self):
+        data=empty_registry()
+        data["offers"]=[{"id":"offer-01","name":"Service","activity":"PAPI SERVICES","price_xof":10.5,"direct_cost_xof":2,"status":"active"}]
+        self.assertTrue(any("price_xof" in e for e in validate_sales(data)))
+    def test_boolean_xof_is_rejected(self):
+        data=empty_registry()
+        data["offers"]=[{"id":"offer-01","name":"Service","activity":"PAPI SERVICES","price_xof":True,"direct_cost_xof":2,"status":"active"}]
+        self.assertTrue(any("price_xof" in e for e in validate_sales(data)))
+    def test_non_finite_pipeline_values_are_rejected(self):
+        data=empty_registry()
+        data["prospects"]=[{"id":"prospect-01","name":"Demo","source":"public","status":"qualified"}]
+        data["offers"]=[{"id":"offer-01","name":"Service","activity":"PAPI SERVICES","price_xof":10,"direct_cost_xof":2,"status":"active"}]
+        data["pipeline"]=[{"id":"deal-01","prospect_id":"prospect-01","offer_id":"offer-01","status":"proposal","amount_xof":10,"probability_pct":float("nan")}]
+        self.assertTrue(any("probability_pct" in e for e in validate_sales(data)))
+    def test_infinite_opportunity_amount_is_rejected(self):
+        data=empty_registry()
+        data["opportunities"]=[{"id":"opp-01","activity":"PAPI SERVICES","problem":"Demo","status":"identified","estimated_value_xof":float("inf"),"estimated_cost_xof":0,"confidence_pct":50}]
+        self.assertTrue(any("estimated_value_xof" in e for e in validate_sales(data)))
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 """Registre commercial local : validation et rapports, sans prospection externe."""
 from __future__ import annotations
-import json, re
+import json, math, re
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +25,18 @@ def _nonempty(value: Any) -> bool:
 
 def _valid_id(value: Any) -> bool:
     return isinstance(value,str) and bool(ID_RE.fullmatch(value))
+
+def _valid_xof(value: Any) -> bool:
+    """XOF doit être un entier réel, fini et non négatif (bool exclu)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+def _valid_percentage(value: Any) -> bool:
+    """Pourcentage fini dans [0, 100] ; bool et NaN/Infinity exclus."""
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return 0 <= value <= 100
+    return isinstance(value, float) and math.isfinite(value) and 0 <= value <= 100
 
 def _contains_sensitive_key(value: Any) -> bool:
     if isinstance(value,dict):
@@ -65,22 +77,19 @@ def validate_sales(data: dict[str,Any]) -> list[str]:
             elif name=="opportunities":
                 if item.get("activity") not in ACTIVITIES or not _nonempty(item.get("problem")): errors.append(f"{label}: activité ou problème invalide.")
                 if item.get("status") not in STATUSES["opportunity"]: errors.append(f"{label}: statut opportunité invalide.")
-                for field in ("estimated_value_xof","estimated_cost_xof","confidence_pct"):
-                    value=item.get(field)
-                    if isinstance(value,bool) or not isinstance(value,(int,float)) or value<0: errors.append(f"{label}: {field} doit être positif ou nul.")
-                if isinstance(item.get("confidence_pct"),(int,float)) and item["confidence_pct"]>100: errors.append(f"{label}: confidence_pct ne peut dépasser 100.")
+                for field in ("estimated_value_xof","estimated_cost_xof"):
+                    if not _valid_xof(item.get(field)): errors.append(f"{label}: {field} doit être un entier XOF positif ou nul.")
+                if not _valid_percentage(item.get("confidence_pct")): errors.append(f"{label}: confidence_pct doit être fini et compris entre 0 et 100.")
             elif name=="offers":
                 if item.get("activity") not in ACTIVITIES or not _nonempty(item.get("name")): errors.append(f"{label}: activité ou nom d'offre invalide.")
                 if item.get("status") not in STATUSES["offer"]: errors.append(f"{label}: statut offre invalide.")
                 for field in ("price_xof","direct_cost_xof"):
-                    value=item.get(field)
-                    if isinstance(value,bool) or not isinstance(value,(int,float)) or value<0: errors.append(f"{label}: {field} doit être positif ou nul.")
+                    if not _valid_xof(item.get(field)): errors.append(f"{label}: {field} doit être un entier XOF positif ou nul.")
             elif name=="pipeline":
                 if not _valid_id(item.get("prospect_id")) or not _valid_id(item.get("offer_id")): errors.append(f"{label}: prospect_id et offer_id invalides.")
                 if item.get("status") not in STATUSES["deal"]: errors.append(f"{label}: étape de vente invalide.")
-                amount=item.get("amount_xof"); probability=item.get("probability_pct")
-                if isinstance(amount,bool) or not isinstance(amount,(int,float)) or amount<0: errors.append(f"{label}: amount_xof invalide.")
-                if isinstance(probability,bool) or not isinstance(probability,(int,float)) or not 0<=probability<=100: errors.append(f"{label}: probability_pct doit être entre 0 et 100.")
+                if not _valid_xof(item.get("amount_xof")): errors.append(f"{label}: amount_xof doit être un entier XOF positif ou nul.")
+                if not _valid_percentage(item.get("probability_pct")): errors.append(f"{label}: probability_pct doit être fini et compris entre 0 et 100.")
             elif name=="interactions":
                 if not _valid_id(item.get("prospect_id")) or item.get("type") not in STATUSES["interaction"]: errors.append(f"{label}: prospect_id ou type invalide.")
                 if item.get("external_action") is True and item.get("approval_status")!="approved": errors.append(f"{label}: action externe sans approbation explicite.")
