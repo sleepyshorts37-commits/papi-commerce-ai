@@ -37,6 +37,26 @@ class CommercialEvidenceTests(unittest.TestCase):
         items = [proof(), proof(evidence_id="evidence-02", claim_value=2000, verification_status="contradicted")]
         self.assertEqual(aggregate_claim("payout_threshold", items, as_of=date(2026, 12, 10)), "conflicting")
 
+    def test_different_claim_values_conflict_even_without_manual_flag(self):
+        items = [proof(), proof(evidence_id="evidence-02", claim_value=2000)]
+        self.assertEqual(aggregate_claim("payout_threshold", items, as_of=date(2026, 12, 10)), "conflicting")
+
+    def test_private_and_local_urls_are_rejected(self):
+        for url in ("https://localhost/terms", "https://127.0.0.1/terms", "https://192.168.1.10/terms"):
+            self.assertTrue(validate_evidence(proof(source_url=url)))
+
+    def test_unhashable_control_fields_return_validation_errors(self):
+        errors = validate_evidence(proof(claim_type=[] , verification_status={}))
+        self.assertTrue(errors)
+
+    def test_duplicate_evidence_ids_are_rejected_by_aggregator(self):
+        with self.assertRaises(ValueError):
+            aggregate_claim("payout_threshold", [proof(), proof(claim_value=2000)], as_of=date(2026, 12, 10))
+
+    def test_valid_until_cannot_precede_observation(self):
+        errors = validate_evidence(proof(valid_until="2026-12-09"))
+        self.assertTrue(any("précéder" in error for error in errors))
+
     def test_missing_claim_is_not_zero_or_supported(self):
         self.assertEqual(aggregate_claim("commission", [], as_of=date(2026, 12, 10)), "missing")
 
