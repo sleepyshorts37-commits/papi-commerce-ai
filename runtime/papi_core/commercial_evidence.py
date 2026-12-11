@@ -1,6 +1,7 @@
 """Validation locale stricte des preuves commerciales ; aucune collecte réseau."""
 from __future__ import annotations
 
+import ipaddress
 import math
 import re
 from datetime import date, datetime
@@ -53,20 +54,26 @@ def validate_evidence(record: Any) -> list[str]:
         errors.append("evidence_id invalide.")
     if not isinstance(record.get("subject_id"), str) or not EVIDENCE_ID_RE.fullmatch(record.get("subject_id", "")):
         errors.append("subject_id invalide.")
-    if record.get("claim_type") not in CLAIM_TYPES:
+    if not isinstance(record.get("claim_type"), str) or record.get("claim_type") not in CLAIM_TYPES:
         errors.append("claim_type invalide.")
     if not _safe_value(record.get("claim_value")):
         errors.append("claim_value doit être une valeur JSON scalaire finie.")
     url = record.get("source_url")
     try:
         parsed = urlsplit(url) if isinstance(url, str) else None
-        if parsed is None or parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        host = parsed.hostname.rstrip(".").casefold() if parsed and parsed.hostname else ""
+        is_local = host in {"localhost", "localhost.localdomain"} or host.endswith(".localhost") or host.endswith(".local")
+        try:
+            is_local = is_local or (bool(host) and ipaddress.ip_address(host).is_global is False)
+        except ValueError:
+            pass
+        if parsed is None or parsed.scheme != "https" or not host or parsed.username or parsed.password or is_local:
             errors.append("source_url doit être une URL HTTPS publique.")
     except ValueError:
         errors.append("source_url invalide.")
     if not isinstance(record.get("source_publisher"), str) or not record.get("source_publisher", "").strip():
         errors.append("source_publisher obligatoire.")
-    if record.get("source_kind") not in SOURCE_KINDS:
+    if not isinstance(record.get("source_kind"), str) or record.get("source_kind") not in SOURCE_KINDS:
         errors.append("source_kind invalide.")
     observed = record.get("observed_at")
     try:
@@ -77,10 +84,13 @@ def validate_evidence(record: Any) -> list[str]:
         errors.append("observed_at invalide.")
     if "valid_until" in record:
         try:
-            date.fromisoformat(record["valid_until"])
+            valid_until = date.fromisoformat(record["valid_until"])
+            observed_dt = datetime.fromisoformat(observed.replace("Z", "+00:00")) if isinstance(observed, str) else None
+            if observed_dt is not None and valid_until < observed_dt.date():
+                errors.append("valid_until ne peut pas précéder observed_at.")
         except (TypeError, ValueError):
             errors.append("valid_until doit être une date ISO 8601.")
-    if record.get("verification_status") not in STATUSES:
+    if not isinstance(record.get("verification_status"), str) or record.get("verification_status") not in STATUSES:
         errors.append("verification_status invalide.")
     if "review_note" in record and not isinstance(record["review_note"], str):
         errors.append("review_note doit être textuel.")
@@ -91,10 +101,20 @@ def aggregate_claim(required_claim: str, evidence: list[dict[str, Any]], *, as_o
     """Agrégation fail-closed : toute contradiction ou expiration prévaut."""
     if required_claim not in CLAIM_TYPES:
         raise ValueError("Critère de preuve inconnu.")
-    matching = [item for item in evidence if item.get("claim_type") == required_claim]
+    if not isinstance(evidence, list):
+        raise ValueError("Liste de preuves invalide.")
+    matching = [item for item in evidence if isinstance(item, dict) and item.get("claim_type") == required_claim]
     if not matching:
         return "missing"
+    if any(validate_evidence(item) for item in matching):
+        raise ValueError("Une preuve correspondante est invalide.")
+    ids = [item["evidence_id"] for item in matching]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Identifiants de preuve dupliqués.")
     statuses = {item.get("verification_status") for item in matching}
+    values = {repr(item.get("claim_value")) for item in matching}
+    if len(values) > 1:
+        return "conflicting"
     if "contradicted" in statuses:
         return "conflicting"
     if any(item.get("valid_until") and date.fromisoformat(item["valid_until"]) < as_of for item in matching):
