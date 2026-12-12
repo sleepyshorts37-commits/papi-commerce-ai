@@ -43,7 +43,7 @@ class EvidenceHistoryTests(unittest.TestCase):
             append_observation(path, proof())
             entry = json.loads(path.read_text())
             entry["record"]["claim_value"] = 1
-            path.write_text(json.dumps(entry) + "\\n")
+            path.write_text(json.dumps(entry) + "\n")
             with self.assertRaises(ValueError):
                 verify_history(path)
 
