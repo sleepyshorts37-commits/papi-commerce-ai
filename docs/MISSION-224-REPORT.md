@@ -17,7 +17,7 @@ Le test de rejet d'une validité antérieure à l'observation est conservé sép
 - Aucun changement du code runtime.
 - Aucun relâchement des règles de validation.
 - Aucun accès réseau, secret ou donnée personnelle.
-- Aucun changement sur `main), aucune fusion et aucun déploiement.
+- Aucun changement sur `main`, aucune fusion et aucun déploiement.
 
 ## Validation
 
