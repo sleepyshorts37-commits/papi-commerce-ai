@@ -2,6 +2,7 @@ import unittest
 from datetime import date
 from papi_core.commercial_evidence import aggregate_claim, validate_evidence
 
+
 def proof(**overrides):
     item = {
         "evidence_id": "evidence-01", "subject_id": "garmi-marketing",
@@ -12,6 +13,7 @@ def proof(**overrides):
     }
     item.update(overrides)
     return item
+
 
 class CommercialEvidenceTests(unittest.TestCase):
     def test_valid_proof(self):
@@ -46,7 +48,7 @@ class CommercialEvidenceTests(unittest.TestCase):
             self.assertTrue(validate_evidence(proof(source_url=url)))
 
     def test_unhashable_control_fields_return_validation_errors(self):
-        errors = validate_evidence(proof(claim_type=[] , verification_status={}))
+        errors = validate_evidence(proof(claim_type=[], verification_status={}))
         self.assertTrue(errors)
 
     def test_duplicate_evidence_ids_are_rejected_by_aggregator(self):
@@ -61,7 +63,10 @@ class CommercialEvidenceTests(unittest.TestCase):
         self.assertEqual(aggregate_claim("commission", [], as_of=date(2026, 12, 10)), "missing")
 
     def test_expired_proof_is_not_current(self):
-        self.assertEqual(aggregate_claim("payout_threshold", [proof(valid_until="2026-12-09")], as_of=date(2026, 12, 10)), "expired")
+        expired = proof(observed_at="2026-12-08T10:00:00Z", valid_until="2026-12-09")
+        self.assertEqual(validate_evidence(expired), [])
+        self.assertEqual(aggregate_claim("payout_threshold", [expired], as_of=date(2026, 12, 10)), "expired")
+
 
 if __name__ == "__main__":
     unittest.main()
